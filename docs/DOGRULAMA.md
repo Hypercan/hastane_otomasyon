@@ -45,3 +45,21 @@ Testte açılan demo randevular iptal edildi; aktif demo kontenjan bırakılmad�
 ## Bilinen sınırlar
 
 Tek mesajlı destekli Türkçe komutlar hedeflenmiştir; serbest metnin her biçimi için doğruluk iddiası yoktur. Çok turlu eksik alan toplama, 24 saat teyidi ve Evet/Hayır bonusları uygulanmamıştır. Gerçek MHRS, klinik triyaj, gerçek hasta doğrulaması ve diğer ekiplerin doktor takvimi/no-show/yedek liste servisleri bağlı değildir. Mobil ekran ayrıca test edilmedi. SQLite verileri yerel Docker volume'ünde saklanır.
+
+## Yeniden denetim ve sunum hazırlığı
+
+İlk 16 test bütün Türkçe ifadeler için garanti değildi. Yeniden denetimde iki hata yeniden üretildi:
+
+1. `iptal ettim mi?`, `iptal edersem ne olur?` gibi ifadeler iptal işlemi yapabiliyordu. Açık iptal isteği ile soru/olumsuz ifade ayrıldı; kayıt durumunun değişmediğini doğrulayan regresyon eklendi.
+2. `14:00 veya saat 15` gibi karışık biçimlerde ikinci saat atlanabiliyordu. Desteklenen bütün saat biçimleri birlikte taranıyor; belirsizlikte işlem yapılmıyor.
+
+Her iki test önce başarısız oldu, düzeltme sonrası geçti. Sonuç: Docker'da **18 test başarılı**, yalnızca Git gerektiren 1 test imajda Git olmadığı için atlandı. Bu test host üzerinde ayrıca çalıştırıldı ve başarılı oldu. Böylece 19 testin tamamı uygun ortamlarında doğrulandı.
+
+Ek canlı kontroller:
+
+- `python3 scripts/demo_check.py`: gerçek n8n webhook'u üzerinde 9 kabul kontrolü başarılı. Oluşturma, tekrar istek, kontenjan çakışması, başka oturumun iptal girişimi, iptal sorusu, karışık saat ve iptal tekrarını kapsar.
+- API konteyneri yeniden başlatıldı; önceki demo kayıt aynı oturumdan `already_exists` olarak okundu ve sonrasında n8n üzerinden iptal edildi.
+- `compose.standalone.yaml` ile gerçek Streamlit → API yolu, OpenAI veya n8n kullanmadan alma/iptal için doğrulandı. Sonrasında normal n8n modu geri yüklendi.
+- OpenAI anahtar deseni denetimi geçmiş dahil temiz; kapsam ve sınırlar [güvenlik raporunda](ANAHTAR_GUVENLIGI.md).
+
+Sunumda tekrar çalıştırılabilen tek komut `python3 scripts/demo_check.py`; bir hata oluşursa test açık hata koduyla durur ve kendi oluşturduğu kaydı iptal etmeyi dener.

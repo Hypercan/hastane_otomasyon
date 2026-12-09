@@ -79,5 +79,21 @@ Veritabanı `MHRS_DB_PATH` ile ayarlanır. Docker volume `mhrs-modul4_appointmen
 - [Analiz ve adım adım plan](docs/ANALIZ_VE_PLAN.md)
 - [Üç bağımsız bonus görevi](docs/BONUS_GOREVLER.md)
 - [Doğrulama raporu](docs/DOGRULAMA.md)
+- [Sunum günü için 3 dakikalık canlı demo](docs/SUNUM_DEMOSU.md)
+- [Arkadaşlar için kurulum ve katkı rehberi](docs/EKIP_KATKI_REHBERI.md)
+- [Kalan işler ve kapsam](docs/KALAN_ISLER.md)
+- [OpenAI anahtar güvenliği kontrolü](docs/ANAHTAR_GUVENLIGI.md)
+
+Arkadaşlar n8n ve OpenAI anahtarı olmadan şu geliştirme modunu kullanabilir:
+
+```bash
+docker compose -p mhrs-modul4 -f compose.yaml -f compose.standalone.yaml up -d --build
+```
+
+Normal n8n akışı için tekrar `docker compose -p mhrs-modul4 up -d` çalıştırın.
+
+Gerçek n8n bağlantısında 9 kabul kontrolü: `python3 scripts/demo_check.py`. Bu komut kendisine ait demo randevuyu açıp iptal eder. API'yi doğrudan test etmek için `--url http://localhost:8000/v1/chat` ekleyin.
+
+Git dosyaları ve geçmişinde anahtar desenlerini değer göstermeden taramak için `python3 scripts/check_secrets.py --history`. GitHub Actions testleri ve bu kontrolü her push/pull request'te çalıştırır. Git tarayıcı testi, Git bulunmayan Docker çalışma imajında atlanır; host/CI üzerinde çalışır.
 
 Veritabanı, OAuth bilgileri, API anahtarları ve gerçek hasta verileri Git'e eklenmez. Diğer modüllerin triyaj, doktor takvimi ve yedek liste entegrasyonları bu teslimin kapsamı dışındadır.

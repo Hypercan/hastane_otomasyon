@@ -32,10 +32,13 @@ def parse(message, now=None):
     result = {"intent": "unknown", "department": None, "date": None,
               "time": None, "appointment_id": None, "errors": []}
     # Negated and mixed actions never cause a write.
-    if re.search(r"istemiyorum|vazgectim|alma\b|almayin|iptal etme(?:yin|yiniz)?\b|iptal istemiyorum|silme(?:yin|yiniz)?\b", text):
+    if re.search(r"\b(?:istemiyorum|istemedim|istemem|istemeyecegim|vazgectim|demedim|almadim|almayacagim|almiyorum|alma|almayin)\b|iptal\s+(?:etme(?:yin|yiniz)?|etmedim|etmiyorum|etmeyecegim|etmeden|edilmesin)\b|silme(?:yin|yiniz)?\b", text):
         result["errors"].append("negated_intent")
         return result
-    cancel = bool(re.search(r"iptal|vazgec|gelemeyecegim|randevu\w* sil", text))
+    cancel = bool(re.search(
+        r"\biptal\s+(?:et|edin|ediniz|eder misin(?:iz)?|edebilir misin(?:iz)?|etmek istiyorum|edilmesini istiyorum|edilsin)\b"
+        r"|\biptal(?:\s+lutfen)?[.!]?$|\b(?:vazgeciyorum|gelemeyecegim)\b"
+        r"|\brandevu\w*\s+(?:sil|silin|siliniz|silmek istiyorum)\b", text))
     book = bool(re.search(r"randevu.{0,35}\b(almak|alabilir\w*|ali[rym]\w*|al|istiyorum|olustur\w*|ayir\w*|ayirt\w*)\b|(?:almak|istiyorum).{0,20}randevu", text))
     if cancel and book:
         result["errors"].append("ambiguous_intent")
@@ -74,15 +77,16 @@ def parse(message, now=None):
     elif len(set(dates)) > 1:
         result["errors"].append("ambiguous_date")
     times = []
+    remaining_times = scrubbed
     for match in re.finditer(r"(?<!\d)(\d{1,2})[:.](\d{2})(?!\d)", scrubbed):
         times.append((int(match[1]), int(match[2])))
+        remaining_times = remaining_times.replace(match[0], " ")
     # 'saat 14', '14'te', 'öğleden sonra 2' are also supported.
-    if not times:
-        for match in re.finditer(r"\bsaat\s+(\d{1,2})(?!\d)|\b(\d{1,2})['’](?:te|ta|de|da)\b|ogleden sonra\s+(\d{1,2})\b", scrubbed):
-            hour = int(next(x for x in match.groups() if x is not None))
-            if "ogleden sonra" in scrubbed and 1 <= hour < 12:
-                hour += 12
-            times.append((hour, 0))
+    for match in re.finditer(r"\bsaat\s+(\d{1,2})(?![\d:.])|\b(\d{1,2})['’](?:te|ta|de|da)\b|ogleden sonra\s+(\d{1,2})(?![\d:.])\b", remaining_times):
+        hour = int(next(x for x in match.groups() if x is not None))
+        if "ogleden sonra" in remaining_times and 1 <= hour < 12:
+            hour += 12
+        times.append((hour, 0))
     if any(h > 23 or m > 59 for h, m in times):
         result["errors"].append("invalid_time")
     elif len(set(times)) == 1:

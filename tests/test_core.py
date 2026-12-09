@@ -29,6 +29,12 @@ class ParserTests(unittest.TestCase):
                 result = parse("Dahiliye randevu almak istiyorum " + text, NOW)
                 self.assertEqual((result['date'], result['time'], result['errors']), ('2026-12-10', '14:00', []))
 
+    def test_mixed_time_formats_do_not_silently_pick_a_slot(self):
+        for text in ['yarın 14:00 veya saat 15', "yarın 14:00 veya 15'te", 'yarın 14:00 veya öğleden sonra 3']:
+            with self.subTest(text=text):
+                result = parse('Dahiliye randevu almak istiyorum ' + text, NOW)
+                self.assertIn('ambiguous_time', result['errors'])
+
     def test_negation_does_not_write(self):
         for text in ["randevumu iptal etme", "randevu almak istemiyorum", "randevu alma"]:
             self.assertEqual(parse(text, NOW)['intent'], 'unknown')
@@ -65,6 +71,17 @@ class ServiceTests(unittest.TestCase):
     def test_cancel_by_department_and_datetime(self):
         self.send()
         self.assertEqual(self.send('Yarın 14:00 Dahiliye randevumu iptal et')['code'], 'cancelled')
+
+    def test_cancellation_questions_and_negations_never_cancel(self):
+        booked = self.send()
+        key = booked['appointment']['id']
+        for phrase in ['randevumu iptal ettim mi?', 'iptal edersem ne olur?',
+                       'randevumu iptal etmedim', 'iptal hakkında bilgi verir misin?',
+                       'iptal et demedim', 'iptal edilmesin', 'iptal etmeden önce bilgi istiyorum']:
+            with self.subTest(phrase=phrase):
+                result = self.send(key + ' ' + phrase)
+                self.assertNotEqual(result['code'], 'cancelled')
+                self.assertEqual(self.service.appointments('test-session-001')[0]['status'], 'scheduled')
 
     def test_session_isolation_and_unknown_id(self):
         booked = self.send()

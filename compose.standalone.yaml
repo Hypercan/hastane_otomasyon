@@ -1,0 +1,5 @@
+# Arkadaşlar için n8n ve OpenAI anahtarı gerektirmeyen geliştirme modu.
+services:
+  streamlit:
+    environment:
+      MHRS_CHAT_URL: http://api:8000/v1/chat
