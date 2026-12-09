@@ -53,7 +53,7 @@ Tek mesajlı destekli Türkçe komutlar hedeflenmiştir; serbest metnin her biç
 1. `iptal ettim mi?`, `iptal edersem ne olur?` gibi ifadeler iptal işlemi yapabiliyordu. Açık iptal isteği ile soru/olumsuz ifade ayrıldı; kayıt durumunun değişmediğini doğrulayan regresyon eklendi.
 2. `14:00 veya saat 15` gibi karışık biçimlerde ikinci saat atlanabiliyordu. Desteklenen bütün saat biçimleri birlikte taranıyor; belirsizlikte işlem yapılmıyor.
 
-Her iki test önce başarısız oldu, düzeltme sonrası geçti. Sonuç: Docker'da **18 test başarılı**, yalnızca Git gerektiren 1 test imajda Git olmadığı için atlandı. Bu test host üzerinde ayrıca çalıştırıldı ve başarılı oldu. Böylece 19 testin tamamı uygun ortamlarında doğrulandı.
+Her iki test önce başarısız oldu, düzeltme sonrası geçti. Sonuç: Docker'da **19 test başarılı**, yalnızca Git gerektiren 1 test imajda Git olmadığı için atlandı. Bu test host üzerinde ayrıca çalıştırıldı ve başarılı oldu. Böylece 20 testin tamamı uygun ortamlarında doğrulandı.
 
 Ek canlı kontroller:
 
@@ -63,3 +63,5 @@ Ek canlı kontroller:
 - OpenAI anahtar deseni denetimi geçmiş dahil temiz; kapsam ve sınırlar [güvenlik raporunda](ANAHTAR_GUVENLIGI.md).
 
 Sunumda tekrar çalıştırılabilen tek komut `python3 scripts/demo_check.py`; bir hata oluşursa test açık hata koduyla durur ve kendi oluşturduğu kaydı iptal etmeyi dener.
+
+Bağımsız kod ve gereksinim incelemesi, aynı hata ailelerinde varsayımsal iptal (`iptal et desem/dersem`) ve sabah/öğleden sonra bağlamının her saate ayrı uygulanması örneklerini de yakaladı. Bu örnekler önce başarısız olan regresyonlarla kapatıldı. `öğleden sonra 2:30` → `14:30` dönüşümü de doğrulandı.

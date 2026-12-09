@@ -15,6 +15,10 @@ class ParserTests(unittest.TestCase):
         result = parse(BOOK, NOW)
         self.assertEqual((result['intent'], result['department'], result['date'], result['time']),
                          ('book', 'Dahiliye', '2026-12-10', '14:00'))
+        polite = parse('Ne olur ' + BOOK, NOW)
+        self.assertEqual((polite['intent'], polite['errors']), ('book', []))
+        polite = parse('Ne olur MHRS-ABCDEF123456 randevumu iptal et', NOW)
+        self.assertEqual((polite['intent'], polite['errors']), ('cancel', []))
 
     def test_aliases_and_suffixes(self):
         for text, name in [("İÇ HASTALIKLARI", "Dahiliye"), ("Kardiyolojiden", "Kardiyoloji"),
@@ -34,6 +38,12 @@ class ParserTests(unittest.TestCase):
             with self.subTest(text=text):
                 result = parse('Dahiliye randevu almak istiyorum ' + text, NOW)
                 self.assertIn('ambiguous_time', result['errors'])
+
+    def test_time_periods_are_attached_to_each_time(self):
+        result = parse('Yarın sabah saat 2 veya öğleden sonra 2 için Dahiliye randevu almak istiyorum', NOW)
+        self.assertIn('ambiguous_time', result['errors'])
+        result = parse('Yarın öğleden sonra 2:30 için Dahiliye randevu almak istiyorum', NOW)
+        self.assertEqual(result['time'], '14:30')
 
     def test_negation_does_not_write(self):
         for text in ["randevumu iptal etme", "randevu almak istemiyorum", "randevu alma"]:
@@ -77,7 +87,8 @@ class ServiceTests(unittest.TestCase):
         key = booked['appointment']['id']
         for phrase in ['randevumu iptal ettim mi?', 'iptal edersem ne olur?',
                        'randevumu iptal etmedim', 'iptal hakkında bilgi verir misin?',
-                       'iptal et demedim', 'iptal edilmesin', 'iptal etmeden önce bilgi istiyorum']:
+                       'iptal et demedim', 'iptal edilmesin', 'iptal etmeden önce bilgi istiyorum',
+                       'iptal et desem ne olur?', 'iptal et dersem ne olur?', 'iptal et demiyorum']:
             with self.subTest(phrase=phrase):
                 result = self.send(key + ' ' + phrase)
                 self.assertNotEqual(result['code'], 'cancelled')

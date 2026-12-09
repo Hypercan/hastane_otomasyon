@@ -28,4 +28,4 @@ Gerçek hasta kimlik doğrulaması, tarayıcı yeniden açıldığında hesap ü
 
 ## Sunum için senden gereken
 
-Şu an kod geliştirme veya anahtar paylaşımı gerekmiyor. Sunum öncesi [3 dakikalık demo rehberindeki](SUNUM_DEMOSU.md) ön kontrolü yapman ve arkadaşlarınla bonus sorumlularını belirlemen yeterli. Arkadaşların için [katkı rehberi](EKIP_KATKI_REHBERI.md) hazır.
+Şu an kod geliştirme veya anahtar paylaşımı gerekmiyor. Sunum öncesi [2 dakikalık demo rehberindeki](SUNUM_DEMOSU.md) ön kontrolü yapman ve arkadaşlarınla bonus sorumlularını belirlemen yeterli. Arkadaşların için [katkı rehberi](EKIP_KATKI_REHBERI.md) hazır.

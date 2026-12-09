@@ -79,7 +79,7 @@ Veritabanı `MHRS_DB_PATH` ile ayarlanır. Docker volume `mhrs-modul4_appointmen
 - [Analiz ve adım adım plan](docs/ANALIZ_VE_PLAN.md)
 - [Üç bağımsız bonus görevi](docs/BONUS_GOREVLER.md)
 - [Doğrulama raporu](docs/DOGRULAMA.md)
-- [Sunum günü için 3 dakikalık canlı demo](docs/SUNUM_DEMOSU.md)
+- [Sunum günü için 2 dakikalık canlı demo](docs/SUNUM_DEMOSU.md)
 - [Arkadaşlar için kurulum ve katkı rehberi](docs/EKIP_KATKI_REHBERI.md)
 - [Kalan işler ve kapsam](docs/KALAN_ISLER.md)
 - [OpenAI anahtar güvenliği kontrolü](docs/ANAHTAR_GUVENLIGI.md)
