@@ -109,3 +109,7 @@ class AppointmentService:
     def appointments(self, session):
         with self.connect() as db:
             return [self.public(row) for row in db.execute("SELECT * FROM appointments WHERE session_id=? ORDER BY starts_at", (session,))]
+
+    def command(self, payload, now=None):
+        from .commands import execute
+        return execute(self, payload, now)

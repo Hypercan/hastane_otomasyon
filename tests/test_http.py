@@ -31,6 +31,20 @@ class HttpTests(unittest.TestCase):
             urlopen(self.base + '/missing')
         self.assertEqual(caught.exception.code, 404)
 
+    def test_http_command_crud_and_session_scoping(self):
+        def command(action, session='http-crud-owner', **fields):
+            body = json.dumps({'session_id': session, 'command': {'action': action, **fields}}).encode()
+            with urlopen(Request(self.base + '/v1/commands', data=body, headers={'Content-Type': 'application/json'})) as r:
+                return json.load(r)
+        row = command('create', department='Dahiliye', date='2099-12-10', time='14:00')['appointment']
+        key = row['id']
+        self.assertEqual(command('list')['appointments'][0]['id'], key)
+        self.assertEqual(command('list', session='other-http-owner')['appointments'], [])
+        self.assertEqual(command('update', appointment_id=key, changes={'time': '15:00'})['code'], 'updated')
+        self.assertEqual(command('cancel', appointment_id=key)['code'], 'cancelled')
+        self.assertEqual(command('delete', appointment_id=key)['code'], 'deleted')
+        self.assertEqual(command('list', include_cancelled=True)['appointments'], [])
+
     def test_http_book_cancel_and_bad_body(self):
         def post(payload):
             request = Request(self.base + '/v1/chat', data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'})

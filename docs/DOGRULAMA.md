@@ -1,3 +1,40 @@
+# Güncel Gemini CRUD doğrulaması
+
+9 Aralık 2026 tarihinde Google Gemini credential kullanıcı tarafından n8n'e eklendi. Model: `models/gemini-3.5-flash-lite`. **Hastane ChatBot - Gemini CRUD** akışı MCP üzerinden oluşturuldu, doğrulandı ve yayımlandı. OpenAI kullanılmadı.
+
+## Otomatik paket
+
+26 test: 25 test Docker'da başarılı; Git gerektiren anahtar tarayıcı testi host'ta ayrıca başarılı. CRUD sözleşmesi, gerçek HTTP, oturum yalıtımı, geçersiz güncellemede önceki kaydın korunması, çakışma, Streamlit'in doğrudan veritabanından okuması ve iptal satırlarını gizlemesi kapsanır. GitHub CI sonucu son commit'in Actions ekranından görülebilir.
+
+## Gerçek Gemini testi
+
+`python3 scripts/ai_crud_check.py` ile modelin gerçek API çağrıları kullanıldı. Başarı sadece asistan metninden çıkarılmadı; her işlem ayrı HTTP sorgusuyla SQLite verisine karşı doğrulandı:
+
+- AI CREATE: yeni Kardiyoloji satırı gerçekten oluştu.
+- AI READ: asistanın listelediği numara gerçek satırın ID'siyle eşleşti.
+- AI UPDATE: aynı ID korundu, saat 10:00'dan 11:00'e değişti.
+- Varsayımsal iptal sorusu: kayıt aktif kaldı.
+- AI CANCEL: durum `cancelled` oldu.
+- İptal listesinden AI DELETE: satır gerçekten kaldırıldı.
+
+## Farklı ifadeler ve birden fazla kayıt
+
+Aynı bölümde iki kayıt oluşturularak Gemini'ye “Dahiliye randevumu iptal eder misin?” denildi. Asistan seçenekleri sordu; ikisi de aktif kaldı. “Saat 10:00 olanın saatini 15:00 yap” cevabıyla doğru ID güncellendi. “Saat 11:00 olanı tamamen sil” isteği yalnızca diğer satırı kaldırdı. Test kayıtları temizlendi.
+
+## Başlat / kapat doğrulaması
+
+Gerçek `Kapat.command` ve `Baslat.command` dosyaları sırasıyla çalıştırıldı (otomatik testte tarayıcı açma kapalıydı). n8n, API ve Streamlit yeniden açıldı. Önceden oluşturulan sentetik SQL kaydının aynı ID ile korunduğu doğrulandı; test kaydı sonra silindi. Son durumda servisler açık ve Gemini akışı yayımlanmış olarak bırakıldı.
+
+## Gerçek ekran testi
+
+Streamlit AppTest bu kez HTTP yanıtları taklit edilmeden, çalışan Streamlit → n8n → Gemini → API → SQLite yolunda kullanıldı. Oluşturma sonrası tablo satırı göründü, güncellemede aynı satırın saati değişti ve silmede tablo boşaldı. Testin kendi sentetik kayıtları temizlendi.
+
+Gemini credential değeri çözülmedi veya yazdırılmadı; veritabanında şifreli saklandığı doğrulandı. Git dosyaları ve geçmişi OpenAI/Gemini anahtar desenleri için taranır. Gerçek hasta verisi kullanılmadı.
+
+Aşağıdaki bölüm önceki kurallı çekirdek sürümün doğrulama geçmişidir.
+
+---
+
 # Doğrulama raporu
 
 Tarih: 9 Aralık 2026. Ortam: Docker Desktop, Python 3.12, Streamlit 1.68.0, n8n 2.42.4. Saat dilimi: Europe/Istanbul.

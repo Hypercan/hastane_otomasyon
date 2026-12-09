@@ -1,31 +1,22 @@
-# Kalan işler ve tamamlanma ölçütü
+# Güncel kapsam ve kalanlar
 
-## Üç çekirdek görevin durumu
+## Çalışan sürüm
 
-| Gereksinim | Durum | Kanıt |
-| --- | --- | --- |
-| Streamlit sohbet ekranı ve temel akış | Uygulandı | `app.py`, Streamlit etkileşim testleri, canlı tarayıcı denemesi |
-| Randevu alma/iptal niyeti | Uygulandı; tekrar kontrolde bulunan iptal sorusu hatası düzeltildi | Çekirdek regresyon testleri ve n8n kabul testi |
-| Mesajdan bölüm ve zamanı ayıklayıp işleme alma | Uygulandı; karışık saat biçimlerinin atlanması düzeltildi | Ayrıştırıcı testleri, kalıcı kayıt ve çakışma testi |
+- Streamlit sohbet ekranı ve veritabanından okunan gerçek randevu tablosu.
+- Gemini ile doğal dilden oluşturma, listeleme, güncelleme, iptal ve tamamen silme.
+- Eksik alanlar için soru sorma ve birden fazla kayıt varsa seçim isteme.
+- Geçersiz saat, geçmiş tarih, çakışma ve başka demo oturumuna müdahaleyi servis katmanında engelleme.
+- Kalıcı SQLite; aynı sayfa adresiyle demo kayıtlarına geri dönme.
+- Başlat/kapat dosyaları ve kısa canlı demo rehberi.
 
-İlk teslimdeki 16 test yalnızca tanımlı senaryoların geçtiğini gösteriyordu; bütün Türkçe ifadelerin doğru anlaşıldığının kanıtı değildi. Yeniden denetimde iki somut hata bulunup testle kapatıldı. Çekirdek teslim, belgelenen tek mesajlı demo komutları içindir.
+Kullanıcının son isteğiyle ilk üç çekirdek görevin kapsamına gerçek AI ve CRUD eklendi. Önceki “tek mesajlı, yalnızca kurallı” sınır artık sadece anahtarsız eski mod için geçerlidir. Genel amaçlı hatasız Türkçe anlama garantisi verilmez; test edilen senaryolar raporda belirtilir.
 
-## Arkadaşlara kalan üç bonus
+## Arkadaşlara kalanlar
 
-1. Randevudan 24 saat önce teyit mesajı simülasyonu.
-2. Bekleyen teyit bağlamında Evet/Hayır yanıtıyla durum güncelleme.
-3. Eksik veya anlaşılmayan mesajlarda birkaç turda bilgi toplama.
+1. Randevudan 24 saat önce hatırlatma simülasyonu.
+2. Hatırlatma bağlamında Evet/Hayır ile teyit durumu güncelleme.
+3. Diyalogların daha fazla örnek, alternatif ifade, hata kurtarma ve testle geliştirilmesi. Temel eksik alan soruları artık Gemini ile çalışır; aynı işi tekrar yazmak gerekmez.
 
-Bu üç bonus henüz uygulanmadı ve çekirdek bunlara bağlı değil. Ayrıntılar [bonus görevlerinde](BONUS_GOREVLER.md).
+## Diğer ekiplerle entegrasyon
 
-## Diğer ekiplerle entegrasyonda kalanlar
-
-Modül 1'den sentetik hasta/doktor/takvim verisi, Modül 2'den triyaj servisi, Modül 3'ten takvim/no-show çıktısı, Modül 5'ten iptal olayını tüketen yedek liste servisi ve Modül 6'nın ortak arayüzüne bağlanma. Diğer ekiplerin giriş/çıkış sözleşmeleri verilmediği için bunlar tamamlanmış sayılmaz. Şu anda her bölüm için basit demo kontenjanı kullanılıyor.
-
-## Demo dışındaki işler
-
-Gerçek hasta kimlik doğrulaması, tarayıcı yeniden açıldığında hesap üzerinden randevuya erişim, internet yayını, gerçek bildirim sağlayıcısı ve gerçek MHRS entegrasyonu bu sürümde yok. Bunlar dersin üç çekirdek görevinin tamamlanmasıyla aynı iddia değildir.
-
-## Sunum için senden gereken
-
-Şu an kod geliştirme veya anahtar paylaşımı gerekmiyor. Sunum öncesi [2 dakikalık demo rehberindeki](SUNUM_DEMOSU.md) ön kontrolü yapman ve arkadaşlarınla bonus sorumlularını belirlemen yeterli. Arkadaşların için [katkı rehberi](EKIP_KATKI_REHBERI.md) hazır.
+Modül 1'in sentetik verisi, Modül 2'nin triyajı, Modül 3'ün doktor takvimi/no-show çıktısı, Modül 5'in yedek liste/iptal olayı ve Modül 6'nın ana arayüzüne entegrasyon bekliyor. Gerçek MHRS, gerçek hasta kimlik doğrulaması ve gerçek bildirim servisi bağlı değildir.

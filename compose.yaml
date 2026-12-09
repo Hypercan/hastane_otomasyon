@@ -21,6 +21,8 @@ services:
       - "127.0.0.1:8501:8501"
     environment:
       MHRS_CHAT_URL: http://host.docker.internal:5678/webhook/mhrs-modul4-chat
+      MHRS_AI_CHAT_URL: http://host.docker.internal:5678/webhook/mhrs-modul4-gemini
+      MHRS_COMMAND_URL: http://api:8000/v1/commands
     extra_hosts:
       - "host.docker.internal:host-gateway"
     depends_on:

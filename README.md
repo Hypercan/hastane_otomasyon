@@ -1,99 +1,119 @@
-# Hastane Otomasyon — Modül 4
+# Hastane Otomasyon — Gemini ile randevu CRUD
 
-MHRS ders projesi için Streamlit ve n8n üzerinden çalışan **demo randevu alma/iptal** uygulaması. İlk üç çekirdek görevi kapsar. Gerçek MHRS bağlantısı veya gerçek hasta kaydı yoktur.
+Modül 4 ders projesi. Streamlit sohbeti, n8n Gemini AI Agent ve SQLite tablosu üzerinden demo randevu **oluşturma, listeleme, güncelleme, iptal ve tamamen silme** işlemleri yapar. Gerçek MHRS'ye bağlı değildir.
 
-## Çalışma akışı
+## En kolay kullanım
+
+Mac'te proje klasöründeki **Baslat.command** dosyasına çift tıklayın. Docker ve n8n başlar; **http://localhost:8501** açılır. Kapatmak için **Kapat.command** dosyasına çift tıklayın. Veritabanı ve n8n credential'ları korunur.
+
+İlk kurulum, Gemini anahtarı, terminal komutları ve kapatma: **[Başlat / kapat rehberi](docs/BASLAT_KAPAT.md)**.
+
+## Gemini kurulumu
+
+n8n'de **Hastane ChatBot - Gemini CRUD** akışı hazırdır. Yeni bilgisayarda `n8n/Hastane_ChatBot_Gemini_CRUD.json` dosyasını içe aktarın. **Gemini Chat Model** düğümünde kendi Google Gemini(PaLM) API credential'ınızı seçin ve akışı yayımlayın. API anahtarını kaynak koda veya tarayıcıya koymayın.
+
+System prompt: [n8n/Gemini_System_Prompt.txt](n8n/Gemini_System_Prompt.txt). Mevcut yapı `models/gemini-3.5-flash-lite` kullanır. Yerel bağlantı gerçek API ile doğrulanmıştır; başka hesapta model erişimi ve kota ayrıca doğrulanmalıdır.
+
+## Derste sırayla yazın
+
+1. `Yarın Dahiliye için saat 14:00'e randevu oluştur.`
+2. `Randevularımı göster.`
+3. `Dahiliye randevumun saatini 15:00 yap.`
+4. `Dahiliye randevuma gelemeyeceğim, iptal et.`
+5. `İptal ettiklerimi de göster.`
+6. `Az önce iptal ettiğim Dahiliye kaydını tablodan tamamen sil.`
+
+Sohbetin altındaki tablo her seferinde gerçek veritabanından okunur. İptal aktif listeden kaldırır; iptal kayıtları kutusu seçilirse tekrar görünür. Tamamen silme satırı veritabanından kaldırır. Birden fazla eşleşme varsa asistan hangi kayıt olduğunu sorar; toplu silme yapmaz. Eksik bilgi varsa kullanıcıya soru sorar.
 
 ```mermaid
 flowchart LR
     S[Streamlit sohbet] --> W[n8n webhook]
-    C[n8n sohbet] --> N[Mesajı normalleştir]
-    W --> N
-    N --> A[Python demo randevu servisi]
-    A --> D[(SQLite)]
-    A --> R[Sohbet yanıtı]
+    W --> A[AI Agent]
+    G[Gemini modeli] --- A
+    M[Sohbet hafızası] --- A
+    A --> T[Randevu CRUD aracı]
+    T --> P[Python doğrulama servisi]
+    P --> D[(SQLite randevu tablosu)]
+    D --> V[Streamlit canlı tablo]
 ```
 
-| Çekirdek görev | Dosya |
-| --- | --- |
-| 1: Streamlit mesajlaşma ekranı | `app.py` |
-| 2: Randevu alma / iptal niyeti | `mhrs/parser.py` |
-| 3: Bölüm, tarih-saat ve kayıt işlemi | `mhrs/parser.py`, `mhrs/service.py` |
+## Kalıcılık ve demo oturumu
 
-## Docker ile başlatma
+Adres çubuğundaki `?demo=...` aynı demo kayıtlarına geri dönmenizi sağlar; bu adresi paylaşmayın. Yeni sohbet konuşma hafızasını temizler, randevuları silmez. Randevular Docker volume'ünde kalır. Bu yerel demo oturum kimliği gerçek hasta kimlik doğrulaması değildir.
 
-Gerekenler: Docker Desktop ve `http://localhost:5678` adresinde çalışan n8n. Mevcut n8n konteyneri bu compose dosyası tarafından yönetilmez.
+## Docker komutları
+
+Mevcut n8n konteyneri bu compose tarafından yönetilmez. Önce Docker Desktop hazır olmalıdır.
 
 ```bash
-git clone https://github.com/Hypercan/hastane_otomasyon.git
-cd hastane_otomasyon
+docker start n8n
 docker compose -p mhrs-modul4 up -d --build
 ```
 
-İlk kurulumda `n8n/Hastane_ChatBot_Modul4.json` dosyasını n8n'e içe aktarın ve akışı yayımlayın. Yerel kurulumda akış MCP ile düzenlenmiştir. n8n HTTP düğümü servise `http://host.docker.internal:8000/v1/chat` üzerinden erişir. Docker Desktop bunu destekler; Linux'ta n8n konteynerine ayrıca `host.docker.internal:host-gateway` eşlemesi gerekir.
+Durdurmak için:
 
-Sohbet ekranı: <http://localhost:8501>. API sağlık kontrolü: <http://localhost:8000/health>.
+```bash
+docker compose -p mhrs-modul4 stop
+docker stop n8n
+```
 
-## Örnek konuşma
-
-1. `Yarın saat 14:00 için Dahiliye randevusu almak istiyorum.`
-2. Yanıtta dönen kayıt numarasını kullanın: `MHRS-XXXXXXXXXXXX numaralı randevumu iptal et.`
-3. Aynı sohbet içinde `Yarın 14:00 Dahiliye randevumu iptal et` de kullanılabilir.
-
-Bölüm takma adları: Dahiliye/İç Hastalıkları, Dermatoloji/Cildiye, KBB/Kulak Burun Boğaz, Göz, Ortopedi, Kardiyoloji, Çocuk Sağlığı/Pediatri, Nöroloji, Üroloji, Kadın Doğum, Psikiyatri.
-
-Tarih: `bugün`, `yarın`, `öbür gün`, `10.12.2026`, `10/12/2026`, `2026-12-10`, `10 Aralık 2026`. Saat: `14:00`, `14.00`, `saat 14`, `14'te`. Saatler Türkiye saatidir. Demo kontenjanları 09:00–16:30 ve 30 dakika aralıklıdır.
-
-Bu sürüm kurallı bir ayrıştırıcı kullanır. Desteklenmeyen ifadeler, birden fazla bölüm/saat veya eksik alanlar işlem yapmadan reddedilir. Çok turlu eksik bilgi toplama, 24 saat hatırlatma ve Evet/Hayır teyidi bonus olarak bırakılmıştır.
+API: <http://localhost:8000/health>. Streamlit: <http://localhost:8501>. AI sohbet webhook: `POST http://localhost:5678/webhook/mhrs-modul4-gemini`.
 
 ## API sözleşmesi
 
-`POST /v1/chat` veya n8n `POST /webhook/mhrs-modul4-chat`:
+`POST /v1/commands`:
 
 ```json
-{"message":"Yarın saat 14:00 için Dahiliye randevusu almak istiyorum.","session_id":"demo-session-123"}
+{
+  "session_id": "demo-owner-123",
+  "command": {
+    "action": "create",
+    "department": "Dahiliye",
+    "date": "2099-12-20",
+    "time": "14:00"
+  }
+}
 ```
 
-Yanıt alanları: `code`, `output`, `demo`, `slots`, `appointment`. İş sonucu kodları: `booked`, `cancelled`, `already_exists`, `already_cancelled`, `slot_taken`, `not_found`, `invalid_input`, `missing_fields`, `past_datetime`, `outside_hours`, `conflicting_fields`, `unsupported_intent`. İş sonucu HTTP 200; bozuk gövde HTTP 400; servis hatası HTTP 500.
+`action`: `create`, `list`, `update`, `cancel`, `delete`. Hedef: `appointment_id` veya `department`/`date`/`time` filtreleri. `update` için `changes: {"time":"15:00"}`; iptal kayıtlarını listelemek için `include_cancelled:true`. Birden fazla eşleşmede `ambiguous_target`; hiçbir satır değişmez. Oturum sahibi modelin doldurduğu parametre değildir, n8n aracı tarafından sabit bağlanır. Değişimlerde tarih/saat, çalışma saatleri, bölüm ve kontenjan tekrar doğrulanır.
 
-`session_id` 8–128 karakter, harf/rakam/alt çizgi/tire içerir ve her kullanıcı oturumu için farklı olmalıdır. Bir oturum başka oturumun kaydını iptal edemez. Bu mekanizma yerel demo kapsamı sağlar; gerçek hasta oturumu veya kimlik doğrulaması değildir.
+Yanıt: `code`, `output`, `appointment`, `appointments`, `demo`. Tüm kayıtlar sentetiktir; gerçek hasta bilgisi girmeyin.
 
-## Yerel Python çalıştırma ve test
+## Test
 
-Python 3.12 önerilir. Çekirdek/API standart kütüphaneyle çalışır; Streamlit için bağımlılık gerekir.
+Python 3.12 ve bağımlılıklarla:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
 pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python -m mhrs.api
+python scripts/check_secrets.py --history
 ```
 
-Ayrı terminalde `streamlit run app.py`. n8n olmadan geliştirme için `MHRS_CHAT_URL=http://localhost:8000/v1/chat streamlit run app.py` kullanılabilir. Varsayılan ekran n8n üzerinden çalışır.
-
-Veritabanı `MHRS_DB_PATH` ile ayarlanır. Docker volume `mhrs-modul4_appointments` yeniden başlatmada kalır. `docker compose down` veriyi silmez; `down -v` veriyi siler.
-
-## Ekip devri
-
-- [Analiz ve adım adım plan](docs/ANALIZ_VE_PLAN.md)
-- [Üç bağımsız bonus görevi](docs/BONUS_GOREVLER.md)
-- [Doğrulama raporu](docs/DOGRULAMA.md)
-- [Sunum günü için 2 dakikalık canlı demo](docs/SUNUM_DEMOSU.md)
-- [Arkadaşlar için kurulum ve katkı rehberi](docs/EKIP_KATKI_REHBERI.md)
-- [Kalan işler ve kapsam](docs/KALAN_ISLER.md)
-- [OpenAI anahtar güvenliği kontrolü](docs/ANAHTAR_GUVENLIGI.md)
-
-Arkadaşlar n8n ve OpenAI anahtarı olmadan şu geliştirme modunu kullanabilir:
+Docker testleri:
 
 ```bash
-docker compose -p mhrs-modul4 -f compose.yaml -f compose.standalone.yaml up -d --build
+docker compose -p mhrs-modul4 exec -T api python -m unittest discover -s tests -v
 ```
 
-Normal n8n akışı için tekrar `docker compose -p mhrs-modul4 up -d` çalıştırın.
+Gerçek Gemini CRUD testi (internet/API kotası kullanır, kendi kayıtlarını temizler):
 
-Gerçek n8n bağlantısında 9 kabul kontrolü: `python3 scripts/demo_check.py`. Bu komut kendisine ait demo randevuyu açıp iptal eder. API'yi doğrudan test etmek için `--url http://localhost:8000/v1/chat` ekleyin.
+```bash
+python3 scripts/ai_crud_check.py
+```
 
-Git dosyaları ve geçmişinde anahtar desenlerini değer göstermeden taramak için `python3 scripts/check_secrets.py --history`. GitHub Actions testleri ve bu kontrolü her push/pull request'te çalıştırır. Git tarayıcı testi, Git bulunmayan Docker çalışma imajında atlanır; host/CI üzerinde çalışır.
+Git gerektiren anahtar tarayıcı testi Docker çalışma imajında atlanır; host/CI üzerinde çalışır. GitHub Actions bütün otomatik paketi ve Git geçmişi taramasını çalıştırır.
 
-Veritabanı, OAuth bilgileri, API anahtarları ve gerçek hasta verileri Git'e eklenmez. Diğer modüllerin triyaj, doktor takvimi ve yedek liste entegrasyonları bu teslimin kapsamı dışındadır.
+## Anahtarsız eski demo
+
+Kenar çubuğundaki **Temel demo (anahtarsız)**, eski tek mesajlı kurallı alma/iptal akışını kullanır. AI değildir. `n8n/Hastane_ChatBot_Modul4.json` eski akışın dışa aktarımıdır. `compose.standalone.yaml` bu eski modu API'ye doğrudan bağlar; Gemini'nin yerine geçmez.
+
+## Ekip belgeleri
+
+- [Canlı sunum](docs/SUNUM_DEMOSU.md)
+- [Ekip katkısı](docs/EKIP_KATKI_REHBERI.md)
+- [Kalan işler](docs/KALAN_ISLER.md)
+- [Bonus görevleri](docs/BONUS_GOREVLER.md)
+- [Doğrulama geçmişi](docs/DOGRULAMA.md)
+- [Anahtar güvenliği](docs/ANAHTAR_GUVENLIGI.md)
+
+İlk üç çekirdek görevin üzerine kullanıcı isteğiyle Gemini, CRUD ve temel çok turlu bilgi toplama eklendi. 24 saat hatırlatma ve Evet/Hayır teyidi henüz uygulanmadı. Diğer ekiplerin gerçek veri/takvim/yardımcı modülleri bağlı değildir.

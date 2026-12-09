@@ -1,3 +1,15 @@
+# Güncel Gemini anahtar güvenliği
+
+Kullanıcının tercihiyle yeni AI akışı Google Gemini kullanır; OpenAI kullanılmaz. Anahtar kullanıcı tarafından doğrudan n8n **Google Gemini(PaLM) API** credential alanına girildi. Sohbet, Python kaynak kodu, Streamlit ve GitHub'a eklenmedi. n8n credential'ları şifreli saklanır.
+
+Gemini akışının JSON dışa aktarımından credential referansları da çıkarılır. Oturum kimliği modelin seçtiği alan değildir; CRUD aracına n8n bağlar. Uygulama sadece sentetik demo verisi içindir. Gemini modundaki konuşma ve araç sonuçları model yanıtı için Google API'ye gönderilir; gerçek hasta verisi girmeyin.
+
+Git dosyaları ve geçmişi hem OpenAI hem Google API anahtar desenleri için taranır. Bu tarama başka uygulamalar, geçmiş mesajlar veya hesap kullanımına ilişkin tam güvenlik garantisi değildir. Anahtarınızı veya `.n8n` klasörünüzü arkadaşlarınızla paylaşmayın.
+
+---
+
+Aşağıdaki bölüm önceki, AI kullanmayan çekirdek sürümün tarihsel kontrol kaydıdır; güncel AI modu yukarıda açıklanmıştır.
+
 # OpenAI API anahtarı kontrolü
 
 Kontrol tarihi: 9 Aralık 2026. Anahtar değerleri okunabilir biçimde dışa aktarılmadı ve hiçbir rapora yazılmadı.

@@ -1,3 +1,7 @@
+# Gemini CRUD sonrası bonus notu
+
+Temel eksik bilgi sorma ve kayıt seçme diyalogları kullanıcının son isteğiyle Gemini akışına eklendi. Bonus 3 artık bu davranışları daha fazla örnek, test ve hata kurtarma ile geliştirme işi olarak ele alınmalı. 24 saat hatırlatma ve hatırlatma bağlamında Evet/Hayır teyidi henüz uygulanmadı. Aşağıdaki modül önerileri bu güncel kapsamla okunmalıdır.
+
 # Arkadaşlara devredilecek bonuslar
 
 Üç çekirdek görev bu bonuslar olmadan çalışır. Bonusları ayrı dallarda geliştirin; çekirdek testler geçmeye devam etmelidir. Sorumlu isimleri ekip tarafından doldurulacaktır.

@@ -1,10 +1,10 @@
-"""OpenAI anahtar desenlerini değerlerini yazdırmadan denetler."""
+"""OpenAI ve Gemini anahtar desenlerini değerlerini yazdırmadan denetler."""
 import argparse
 import re
 import subprocess
 from pathlib import Path
 
-KEY_PATTERN = re.compile(rb'\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}')
+KEY_PATTERN = re.compile(rb'\b(?:sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{35})')
 
 
 def scan(root, history=False):
@@ -38,4 +38,4 @@ if __name__ == '__main__':
         for path in findings:
             print(path)
         raise SystemExit(1)
-    print('Taranan Git dosyalarında OpenAI anahtar deseni bulunmadı.' + (' Git geçmişi de tarandı.' if args.history else ''))
+    print('Taranan Git dosyalarında OpenAI/Gemini anahtar deseni bulunmadı.' + (' Git geçmişi de tarandı.' if args.history else ''))

@@ -24,14 +24,14 @@ def make_handler(service):
                 self.send_json(404, {"error": "not_found"})
 
         def do_POST(self):
-            if self.path != "/v1/chat":
+            if self.path not in ("/v1/chat", "/v1/commands"):
                 return self.send_json(404, {"error": "not_found"})
             try:
                 length = int(self.headers.get("Content-Length", 0))
                 if not 0 < length <= 16000:
                     raise ValueError("İstek boyutu geçersiz.")
                 payload = json.loads(self.rfile.read(length))
-                result = service.handle(payload)
+                result = service.command(payload) if self.path == '/v1/commands' else service.handle(payload)
                 self.send_json(200, result)
             except (ValueError, UnicodeDecodeError) as exc:
                 self.send_json(400, {"error": "invalid_request", "output": str(exc)})
