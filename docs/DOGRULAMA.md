@@ -1,5 +1,11 @@
 # Güncel Gemini CRUD doğrulaması
 
+## Ortak sunucu hazırlığı — 9 Aralık 2026
+
+Bulut sunucusu henüz kurulmadı. Yeni parola girişi/yanlış parola/çıkış, parolasız ortak modun kapanması, iki tarayıcıda aynı tablo kimliği ve ayrı sohbet hafızası, gizli webhook başlığının yalnızca Gemini isteğine gönderilmesi ve korunmuş bulut akışı kontrolleri eklendi. Güncel paket 30 testtir: Docker'da 29 başarılı, Git gerektiren tarayıcı testi host'ta ayrıca başarılı. Railway altyapı tanımı resmi SDK ile TypeScript denetiminden geçti. Bunlar bulut üzerinde canlı test yapıldığı anlamına gelmez.
+
+İki bağımsız Streamlit AppTest oturumu parola ile açıldı; HTTP taklidi kullanılmadan yerel n8n/Gemini/API zincirine bağlandı. A oturumunda AI ile oluşturulan satır B tablosunda göründü. B oturumunda AI ile güncellenen saat A tablosunda göründü. B oturumunda AI ile tamamen silinen satır A tablosundan da kayboldu. Gerçek SQLite yanıtları ayrıca kontrol edildi; sentetik test kayıtları temizlendi.
+
 9 Aralık 2026 tarihinde Google Gemini credential kullanıcı tarafından n8n'e eklendi. Model: `models/gemini-3.5-flash-lite`. **Hastane ChatBot - Gemini CRUD** akışı MCP üzerinden oluşturuldu, doğrulandı ve yayımlandı. OpenAI kullanılmadı.
 
 ## Otomatik paket

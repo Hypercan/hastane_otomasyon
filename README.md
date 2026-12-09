@@ -2,6 +2,10 @@
 
 Modül 4 ders projesi. Streamlit sohbeti, n8n Gemini AI Agent ve SQLite tablosu üzerinden demo randevu **oluşturma, listeleme, güncelleme, iptal ve tamamen silme** işlemleri yapar. Gerçek MHRS'ye bağlı değildir.
 
+## Ortak internet bağlantısı
+
+Railway için üç servis ve iki kalıcı disk tanımı hazırdır. **Henüz buluta kurulmadı.** Kurulduğunda ekip parolasıyla herkes aynı tabloyu kullanacak; Mac'in açık kalması gerekmeyecek. [Ortak sunucu ve ekip kullanım rehberi](docs/ORTAK_SUNUCU.md).
+
 ## En kolay kullanım
 
 Mac'te proje klasöründeki **Baslat.command** dosyasına çift tıklayın. Docker ve n8n başlar; **http://localhost:8501** açılır. Kapatmak için **Kapat.command** dosyasına çift tıklayın. Veritabanı ve n8n credential'ları korunur.

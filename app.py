@@ -1,5 +1,7 @@
 """Gemini sohbeti ve gerçek SQLite kayıtlarını gösteren demo ekranı."""
 import json
+import hashlib
+import hmac
 import os
 import re
 import uuid
@@ -10,8 +12,11 @@ import streamlit as st
 from mhrs.parser import DEPARTMENTS
 
 
-def post_json(endpoint, payload, timeout=90):
-    request = Request(endpoint, data=json.dumps(payload).encode(), headers={'Content-Type': 'application/json'}, method='POST')
+def post_json(endpoint, payload, timeout=90, token=''):
+    headers = {'Content-Type': 'application/json'}
+    if token:
+        headers['X-MHRS-Token'] = token
+    request = Request(endpoint, data=json.dumps(payload).encode(), headers=headers, method='POST')
     with urlopen(request, timeout=timeout) as response:
         data = json.load(response)
     if isinstance(data, list):
@@ -22,6 +27,23 @@ def post_json(endpoint, payload, timeout=90):
 
 
 st.set_page_config(page_title='MHRS | Randevu Asistanı', page_icon='🏥', layout='centered')
+shared_workspace = os.getenv('MHRS_SHARED_WORKSPACE', '')
+demo_password = os.getenv('MHRS_DEMO_PASSWORD', '')
+if shared_workspace and not demo_password:
+    st.error('Ortak demo parolası sunucuda ayarlanmamış. Yöneticinin MHRS_DEMO_PASSWORD tanımlaması gerekiyor.')
+    st.stop()
+password_fingerprint = hashlib.sha256(demo_password.encode()).hexdigest()
+if demo_password and st.session_state.get('demo_access') != password_fingerprint:
+    st.title('Ekip demosuna giriş')
+    with st.form('demo_login', clear_on_submit=True):
+        entered_password = st.text_input('Ekip parolası', type='password')
+        submitted = st.form_submit_button('Giriş yap')
+    if submitted:
+        if hmac.compare_digest(entered_password.encode(), demo_password.encode()):
+            st.session_state['demo_access'] = password_fingerprint
+            st.rerun()
+        st.error('Parola yanlış. Tekrar deneyin.')
+    st.stop()
 saved = st.query_params.get('demo', '')
 if not isinstance(saved, str) or not re.fullmatch(r'[A-Za-z0-9_-]{8,128}', saved):
     saved = uuid.uuid4().hex
@@ -30,17 +52,24 @@ st.session_state.setdefault('session_id', saved)
 st.session_state.setdefault('conversation_id', uuid.uuid4().hex)
 st.session_state.setdefault('messages', [])
 st.session_state.setdefault('appointments', {})
+record_owner = shared_workspace or st.session_state.session_id
 st.title('Randevu asistanı')
 st.caption('Modül 4 · Sentetik demo kayıtları')
 st.info('Randevu oluşturabilir, listeleyebilir, güncelleyebilir, iptal edebilir veya tamamen silebilirsiniz.')
 with st.sidebar:
     mode = st.selectbox('Sohbet modu', ['Gemini AI', 'Temel demo (anahtarsız)'])
-    st.caption('Bu sayfanın adresini yer işareti olarak kaydederseniz aynı demo kayıtlarına dönebilirsiniz. Adresinizi paylaşmayın.')
+    if shared_workspace:
+        st.caption('Ortak ekip tablosu: herkes aynı randevuları görür ve değiştirebilir. Sohbet geçmişiniz size özeldir.')
+    else:
+        st.caption('Bu sayfanın adresini yer işareti olarak kaydederseniz aynı demo kayıtlarına dönebilirsiniz. Adresinizi paylaşmayın.')
     if st.button('Yeni sohbet başlat'):
         st.session_state.messages = []
         st.session_state.conversation_id = uuid.uuid4().hex
         st.rerun()
     st.caption('Yeni sohbet, randevuları silmez. Silmek için asistanla konuşun.')
+    if demo_password and st.button('Çıkış yap'):
+        st.session_state.clear()
+        st.rerun()
     st.subheader('Desteklenen bölümler')
     st.write(', '.join(DEPARTMENTS))
     st.caption('Demo saatleri: 09:00–16:30, yarım saatlik aralıklar.')
@@ -57,7 +86,8 @@ if message:
     endpoint = os.getenv('MHRS_AI_CHAT_URL', 'http://localhost:5678/webhook/mhrs-modul4-gemini') if mode == 'Gemini AI' else os.getenv('MHRS_CHAT_URL', 'http://localhost:5678/webhook/mhrs-modul4-chat')
     try:
         with st.spinner('Asistan işleminizi kontrol ediyor…'):
-            data = post_json(endpoint, {'message': message, 'session_id': st.session_state.session_id, 'conversation_id': st.session_state.conversation_id})
+            token = os.getenv('MHRS_N8N_WEBHOOK_TOKEN', '') if mode == 'Gemini AI' else ''
+            data = post_json(endpoint, {'message': message, 'session_id': record_owner, 'conversation_id': st.session_state.conversation_id}, token=token)
             answer = data['output']
     except (URLError, TimeoutError, ValueError, KeyError, IndexError, TypeError, OSError):
         answer = 'Sohbet bağlantısı kurulamadı. Gemini seçiliyse n8n Gemini credential ve akışın yayımlanma durumunu kontrol edin. Tablodaki kayıtlar korunur.'
@@ -69,7 +99,7 @@ st.subheader('Randevu tablosu')
 include_cancelled = st.checkbox('İptal edilen kayıtları da göster')
 st.button('Tabloyu yenile')
 try:
-    query = post_json(os.getenv('MHRS_COMMAND_URL', 'http://localhost:8000/v1/commands'), {'session_id': st.session_state.session_id, 'command': {'action': 'list', 'include_cancelled': True}}, timeout=5)
+    query = post_json(os.getenv('MHRS_COMMAND_URL', 'http://localhost:8000/v1/commands'), {'session_id': record_owner, 'command': {'action': 'list', 'include_cancelled': True}}, timeout=5)
     rows = query['appointments']
     if not isinstance(rows, list):
         raise ValueError('Tablo yanıtı geçersiz')
