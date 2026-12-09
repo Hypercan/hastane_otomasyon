@@ -1,0 +1,31 @@
+services:
+  api:
+    build: .
+    command: python -m mhrs.api
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      MHRS_DB_PATH: /data/appointments.sqlite3
+    volumes:
+      - appointments:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+  streamlit:
+    build: .
+    command: python -m streamlit run app.py --server.address=0.0.0.0 --server.port=8501 --browser.gatherUsageStats=false
+    ports:
+      - "127.0.0.1:8501:8501"
+    environment:
+      MHRS_CHAT_URL: http://host.docker.internal:5678/webhook/mhrs-modul4-chat
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  appointments:

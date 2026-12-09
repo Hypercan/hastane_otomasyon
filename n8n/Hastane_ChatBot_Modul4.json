@@ -1,0 +1,179 @@
+{
+  "name": "Hastane ChatBot",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "hostedChat",
+        "initialMessages": "Merhaba. Demo randevu almak veya iptal etmek için bölüm, tarih ve saati aynı mesajda yazabilirsiniz.",
+        "options": {
+          "responseMode": "lastNode",
+          "title": "MHRS Demo Randevu Asistanı",
+          "subtitle": "Modül 4 · Demo randevu alma ve iptal",
+          "inputPlaceholder": "Yarın saat 14:00 için Dahiliye randevusu almak istiyorum.",
+          "loadPreviousSession": "notSupported"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        48,
+        0
+      ],
+      "id": "cffff18d-3734-4c2f-a4f7-001d4173709c",
+      "name": "When chat message received",
+      "webhookId": "88842629-7e54-4ff7-88d1-5e47575eb7f7"
+    },
+    {
+      "id": "01dc8907-b3a8-41ef-ba04-7040976e1d88",
+      "name": "Streamlit Chat API",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        250
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "mhrs-modul4-chat",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "webhookId": "c2c0cdb9-0c49-483d-b649-59d2032111b5"
+    },
+    {
+      "id": "a83a640f-c498-4ddc-a1d4-9a8a7c26b20a",
+      "name": "Mesaji Normallestir",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        328,
+        80
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "message",
+              "name": "message",
+              "type": "string",
+              "value": "={{ $json.body?.message ?? $json.chatInput ?? $json.message ?? '' }}"
+            },
+            {
+              "id": "session",
+              "name": "session_id",
+              "type": "string",
+              "value": "={{ $json.body?.session_id ?? $json.sessionId ?? $json.session_id ?? '' }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "fd5a5943-5b73-4a42-b907-54a911be5c93",
+      "name": "Randevu Servisi",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        608,
+        80
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/v1/chat",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ { message: $json.message, session_id: $json.session_id } }}",
+        "options": {
+          "timeout": 15000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "2ba6e525-8ce6-4661-b403-831822ae71ab",
+      "name": "Sohbet Yaniti",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        888,
+        80
+      ],
+      "parameters": {
+        "mode": "manual",
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "output",
+              "name": "output",
+              "type": "string",
+              "value": "={{ $json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Mesaji Normallestir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Streamlit Chat API": {
+      "main": [
+        [
+          {
+            "node": "Mesaji Normallestir",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mesaji Normallestir": {
+      "main": [
+        [
+          {
+            "node": "Randevu Servisi",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Randevu Servisi": {
+      "main": [
+        [
+          {
+            "node": "Sohbet Yaniti",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Istanbul"
+  },
+  "active": false,
+  "pinData": {}
+}
