@@ -1,0 +1,32 @@
+# Yeni kurulum: Windows, macOS ve Linux'ta aynı Docker ağı.
+# Ana akıştaki host.docker.internal:8000 bu ağda doğrudan api'ye gider.
+services:
+  api:
+    networks:
+      default:
+        aliases:
+          - host.docker.internal
+  streamlit:
+    environment:
+      MHRS_CHAT_URL: http://api:8000/v1/chat
+      MHRS_AI_CHAT_URL: http://n8n:5678/webhook/mhrs-modul4-gemini
+  n8n:
+    image: n8nio/n8n:2.42.4
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      GENERIC_TIMEZONE: Europe/Istanbul
+      TZ: Europe/Istanbul
+      N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    volumes:
+      - n8n_data:/home/node/.n8n
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:5678/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+volumes:
+  n8n_data:

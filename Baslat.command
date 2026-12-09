@@ -10,12 +10,13 @@ for attempt in {1..60}; do
   sleep 1
 done
 docker info >/dev/null
-if ! docker container inspect n8n >/dev/null 2>&1; then
-  echo "n8n konteyneri bulunamadı. Önce docs/BASLAT_KAPAT.md içindeki ilk kurulum adımını yapın."
-  exit 1
+managed_n8n=$(docker compose -p mhrs-modul4 -f compose.yaml -f compose.n8n.yaml ps -a -q n8n)
+if [[ -n "$managed_n8n" ]] || ! docker container inspect n8n >/dev/null 2>&1; then
+  docker compose -p mhrs-modul4 -f compose.yaml -f compose.n8n.yaml up -d --build --wait
+else
+  docker start n8n >/dev/null
+  docker compose -p mhrs-modul4 up -d --build
 fi
-docker start n8n >/dev/null
-docker compose -p mhrs-modul4 up -d --build
 echo "Randevu asistanı açılıyor: http://localhost:8501"
 if [[ "${MHRS_NO_BROWSER:-0}" != "1" ]]; then
   if [[ -d "/Applications/Helium.app" ]]; then

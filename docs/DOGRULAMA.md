@@ -1,5 +1,13 @@
 # Güncel Gemini CRUD doğrulaması
 
+## Windows/macOS/Linux başlangıç kurulumu — 9 Aralık 2026
+
+README üç işletim sistemi için ön koşullar, sıfırdan kurulum, Gemini credential, günlük aç/kapat ve ekip geliştirme adımlarıyla güncellendi. `compose.n8n.yaml`, yeni kurulumda n8n'i API ve ekranla aynı Docker ağına alır. n8n aracındaki `host.docker.internal:8000` bu ağda API takma adına çözülür; native Linux'taki host loopback portuna erişim gerektirmez. Mac başlat/kapat dosyaları önceki ayrı n8n kurulumunu da destekler.
+
+Mevcut demodan ayrı `mhrs-readme-check` projesi, farklı portlar ve sentetik verilerle sıfırdan kuruldu. Üç servis sağlıklı başladı. n8n → API ve Streamlit → n8n bağlantıları gerçek konteynerlerden doğrulandı. İki volume ile STOP → START sonrası aynı sentetik randevu korundu. Streamlit AppTest, HTTP taklidi kullanmadan anahtarsız moddan gerçek API/tabloya kayıt oluşturdu. Test kayıtları temizlendi. Otomatik pakette Docker'da 29 test geçti; Git gerektiren bir test host'ta ayrıca doğrulandı. Compose yapılandırma doğrulamaları GitHub Actions'a eklendi.
+
+Bu doğrulama macOS üzerindeki Docker Linux konteynerlerinde yapıldı; ayrı bir Windows masaüstü veya native Linux makinesinde manuel kurulum denendiği iddia edilmez. Yeni, temiz n8n'de Gemini anahtarı oluşturulmadı; gerçek Gemini testleri aşağıdaki önceki yerel akış doğrulamalarındadır.
+
 ## Ortak sunucu hazırlığı — 9 Aralık 2026
 
 Bulut sunucusu henüz kurulmadı. Yeni parola girişi/yanlış parola/çıkış, parolasız ortak modun kapanması, iki tarayıcıda aynı tablo kimliği ve ayrı sohbet hafızası, gizli webhook başlığının yalnızca Gemini isteğine gönderilmesi ve korunmuş bulut akışı kontrolleri eklendi. Güncel paket 30 testtir: Docker'da 29 başarılı, Git gerektiren tarayıcı testi host'ta ayrıca başarılı. Railway altyapı tanımı resmi SDK ile TypeScript denetiminden geçti. Bunlar bulut üzerinde canlı test yapıldığı anlamına gelmez.
