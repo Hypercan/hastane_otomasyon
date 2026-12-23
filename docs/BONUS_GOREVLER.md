@@ -1,26 +1,26 @@
 # Gemini CRUD sonrası bonus notu
 
-Temel eksik bilgi sorma ve kayıt seçme diyalogları kullanıcının son isteğiyle Gemini akışına eklendi. Bonus 3 artık bu davranışları daha fazla örnek, test ve hata kurtarma ile geliştirme işi olarak ele alınmalı. 24 saat hatırlatma ve hatırlatma bağlamında Evet/Hayır teyidi henüz uygulanmadı. Aşağıdaki modül önerileri bu güncel kapsamla okunmalıdır.
+Temel eksik bilgi sorma ve kayıt seçme diyalogları Gemini akışına eklendi. Bonus 3 bu davranışları daha fazla örnek, test ve hata kurtarma ile geliştirme işi olarak ele alınmalı. Bonus 1 ve 2, Streamlit ekranında ve SQLite katmanında uygulanmıştır.
 
-# Arkadaşlara devredilecek bonuslar
+# Bonus görevlerin durumu
 
 Üç çekirdek görev bu bonuslar olmadan çalışır. Bonusları ayrı dallarda geliştirin; çekirdek testler geçmeye devam etmelidir. Sorumlu isimleri ekip tarafından doldurulacaktır.
 
-## Bonus 1 — 24 saat önce teyit mesajı simülasyonu
+## Bonus 1 — 24 saat önce teyit mesajı simülasyonu (tamamlandı)
 
-Önerilen dal: `bonus/24-saat-hatirlatma`.
+Kod: `mhrs/reminders.py` ve `app.py`.
 
-Yeni modül: `mhrs/bonuses/reminders.py`. `scheduled` durumundaki, başlangıcına 24 saat kalan kayıtları bulup **simülasyon** mesajı üretin. Gerçek SMS/e-posta göndermeyin. Test edilebilir `now` parametresi ve hatırlatmalar için ayrı bir tablo kullanın; aynı kayıt için tekrar mesaj üretmeyin. n8n zamanlayıcısı bu modülün yeni API ucunu çağırabilir.
+Streamlit açıkken 30 saniyede bir `/v1/commands` uç noktasında `{"action":"list","include_reminders":true}` komutunu oturum kimliğiyle çağırır. Başlangıcına 0–24 saat kalan gelecekteki `scheduled` kayıtları için `reminders` tablosunda tek bir bildirim üretilir. Yanıtlanan, iptal edilmiş veya geçmiş randevular bekleyen teyitler arasında gösterilmez.
 
-Kabul: 24 saat aralığı, saat dilimi, iptal edilmiş kayıtların atlanması ve aynı hatırlatmanın ikinci kez üretilmemesi test edilir. Randevu oluşturma bu modülü çağırmak zorunda değildir.
+24 saat sınırı, saat dilimi, iptal edilmiş kayıtların atlanması ve bildirim kimliğinin kalıcı olması test edilmiştir.
 
-## Bonus 2 — Evet/Hayır ile teyit
+## Bonus 2 — Evet/Hayır ile teyit (tamamlandı)
 
-Önerilen dal: `bonus/teyit-yaniti`.
+Kod: `mhrs/reminders.py` ve `mhrs/commands.py`.
 
-Yeni modül: `mhrs/bonuses/confirmation.py`. Bonus 1'in bekleyen teyit bağlamını `appointment_id` ve `session_id` ile eşleyin. `Evet` için `confirmed`, `Hayır` için `cancelled` durumuna geçin. Çekirdek şemada `confirmed` değeri için yer hazırdır; çekirdek şu anda Evet/Hayır'ı işlemez.
+Ekrandaki düğmeler `{"action":"respond_reminder","reminder_id":"…","accepted":true}` komutunu gönderir. Evet için `confirmed`, Hayır (`accepted:false`) için `cancelled` durumuna geçilir. Randevu bilgisi değişirse önceki bildirim geçersiz olur ve yeni teyit beklenir.
 
-Kabul: bağlam yokken Evet/Hayır hiçbir kayıt değiştirmez; başka oturumun teyidi reddedilir; iptal edilmiş veya geçmiş kayıt yeniden etkinleşmez; tekrar yanıt idempotent olur. Bonus 1 olmadan da sentetik bekleyen bağlamla test edilebilmelidir.
+Geçersiz/başka oturuma ait bildirim, tekrar yanıt, randevu değişikliği ve ekran düğmelerinin SQLite sonucuna etkisi test edilmiştir.
 
 ## Bonus 3 — Eksik/anlaşılmayan mesajlarda çok turlu diyalog
 

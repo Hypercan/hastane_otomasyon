@@ -2,7 +2,7 @@
 
 **İlk kez geliyorsan: işletim sisteminin kurulum bölümünü aç, ardından “Projeyi başlat” adımına geç.**
 
-Gemini ile konuşarak demo randevu **oluştur, listele, güncelle, iptal et ve tamamen sil**. Sonucu sohbetin altındaki gerçek SQLite tablosunda gör.
+Gemini ile konuşarak demo randevu **oluştur, listele, güncelle, iptal et ve tamamen sil**. Sonucu sohbetin altındaki gerçek SQLite tablosunda gör. Randevuya 24 saat kala ekran içi teyit bildirimi al ve Evet/Hayır düğmeleriyle durumunu güncelle.
 
 **Mevcut düzen:** herkes kendi bilgisayarında çalışır. Kodlar GitHub'da ortak; randevular ve API anahtarları her bilgisayarda ayrıdır. Ortak sunucu kurulumu iptal edildi. Gerçek MHRS bağlantısı yoktur; sentetik veri kullanın.
 
@@ -176,6 +176,10 @@ Mac'te alternatif: ilk kurulumdan sonra **Baslat.command** dosyasına çift tık
 
 Birden fazla eşleşmede asistan hangi kaydı istediğini sorar. Eksik bilgiyi cevaplayarak tamamla. **Yeni sohbet başlat**, randevuları silmez. Aynı demo kayıtlarına dönmek için `?demo=...` içeren sayfa adresini yer işareti olarak sakla; kişisel demo adresini paylaşma.
 
+### 24 saatlik teyit demosu
+
+Önümüzdeki 24 saat içinde kalan boş bir saat için randevu oluştur. Örneğin saat 14:30 ise yarın Dahiliye için 14:00 seç. Streamlit'te açılır bildirim ve **Randevu teyit mesajları** kartı görünecek. Evet düğmesi durumu **Teyitli**, Hayır düğmesi **İptal** yapar. Randevunun bölüm veya saati değişirse yeni randevu bilgileri için teyit yeniden beklenir. Bildirim kayıtları SQLite'ta saklanır; ekran açıkken 30 saniyede bir sorgulanır. Gerçek SMS/e-posta gönderimi bu simülasyonun kapsamında değildir.
+
 ### İşin bitince kapat
 
 Proje klasöründe:
@@ -251,11 +255,12 @@ Ana akış JSON'u değişirse `scripts/build_cloud_workflow.py` ile repodaki tü
 | --- | --- |
 | Sohbet ekranı ve tablo | [app.py](app.py) |
 | CRUD kuralları ve veritabanı | [mhrs/commands.py](mhrs/commands.py), [mhrs/service.py](mhrs/service.py) |
+| 24 saat hatırlatma ve teyit | [mhrs/reminders.py](mhrs/reminders.py) |
 | n8n Gemini akışı | [Hastane_ChatBot_Gemini_CRUD.json](n8n/Hastane_ChatBot_Gemini_CRUD.json) |
 | Testler | [tests/](tests/) |
 | Arkadaşlara kalan bonuslar | [Kalan işler](docs/KALAN_ISLER.md) ve [bonus görevleri](docs/BONUS_GOREVLER.md) |
 
-Hatırlatma simülasyonu, Evet/Hayır ile teyit ve diğer ekip modülleriyle entegrasyon henüz tamamlanmadı.
+Diğer ekip modülleriyle entegrasyon henüz tamamlanmadı.
 
 ## 5. Sorunu bul
 

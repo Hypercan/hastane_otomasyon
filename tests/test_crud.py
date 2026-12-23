@@ -1,6 +1,6 @@
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from mhrs.parser import TZ
 from mhrs.service import AppointmentService
@@ -62,3 +62,40 @@ class CrudTests(unittest.TestCase):
                         {'action': 'list', 'include_cancelled': 'false'}]:
             with self.subTest(command=command), self.assertRaises(ValueError):
                 self.service.command({'session_id': 'crud-demo-owner', 'command': command}, NOW)
+
+    def test_reminder_window_is_inclusive_and_persists_without_duplicates(self):
+        earlier = self.create('14:00')['appointment']
+        exact = self.create('15:00')['appointment']
+        later = self.create('15:30')['appointment']
+        cancelled = self.create('13:30')['appointment']
+        self.command('cancel', appointment_id=cancelled['id'])
+        first = self.command('list', include_reminders=True)['reminders']
+        self.assertEqual([r['id'] for r in first], [earlier['id'], exact['id']])
+        self.service = AppointmentService(self.service.db_path)
+        self.assertEqual(self.command('list', include_reminders=True)['reminders'], first)
+        self.assertEqual(self.command('list', session='different-owner', include_reminders=True)['reminders'], [])
+        payload = {'session_id': 'crud-demo-owner', 'command': {'action': 'list', 'include_reminders': True}}
+        at_half_hour = self.service.command(payload, NOW + timedelta(minutes=30))['reminders']
+        self.assertEqual(at_half_hour[:2], first)
+        self.assertEqual(at_half_hour[2]['id'], later['id'])
+        expired = self.service.command(payload, NOW + timedelta(hours=24))['reminders']
+        self.assertEqual([r['id'] for r in expired], [later['id']])
+
+    def test_reminder_confirmation_is_scoped_and_repeated_response_is_safe(self):
+        appointment = self.create()['appointment']
+        key = self.command('list', include_reminders=True)['reminders'][0]['reminder_id']
+        self.assertEqual(self.command('respond_reminder', session='different-owner', reminder_id=key, accepted=True)['code'], 'reminder_unavailable')
+        for _ in range(2):
+            self.assertEqual(self.command('respond_reminder', reminder_id=key, accepted=True)['code'], 'confirmed')
+        self.assertEqual(self.command('respond_reminder', reminder_id=key, accepted=False)['code'], 'reminder_unavailable')
+        self.assertEqual(self.command('list', include_reminders=True)['reminders'], [])
+        self.assertEqual(self.command('list')['appointments'][0]['status'], 'confirmed')
+        self.command('update', appointment_id=appointment['id'], changes={'time': '13:00'})
+        new = self.command('list', include_reminders=True)['reminders'][0]
+        self.assertNotEqual(new['reminder_id'], key)
+        self.assertEqual(self.command('respond_reminder', reminder_id=key, accepted=False)['code'], 'reminder_unavailable')
+        self.assertEqual(self.command('respond_reminder', reminder_id=new['reminder_id'], accepted=False)['code'], 'cancelled')
+        self.assertEqual(self.command('list', include_reminders=True)['reminders'], [])
+        self.command('delete', appointment_id=appointment['id'])
+        with self.service.connect() as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM reminders').fetchone()[0], 0)

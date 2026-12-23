@@ -1,9 +1,13 @@
 import io
 import json
 import os
+import tempfile
 import unittest
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
+from mhrs.parser import TZ
+from mhrs.service import AppointmentService
 try:
     from streamlit.testing.v1 import AppTest
 except ImportError:
@@ -96,3 +100,29 @@ class StreamlitTests(unittest.TestCase):
             app.chat_input[0].set_value('merhaba').run()
         self.assertEqual(len(app.exception), 0)
         self.assertIn('bağlantısı kurulamadı', app.chat_message[1].markdown[0].value)
+
+    def test_reminder_buttons_persist_actual_appointment_status(self):
+        now = datetime(2026, 12, 9, 15, 0, tzinfo=TZ)
+        with tempfile.TemporaryDirectory() as directory:
+            service = AppointmentService(Path(directory) / 'db.sqlite3')
+
+            def response(request, **kwargs):
+                return io.BytesIO(json.dumps(service.command(json.loads(request.data), now)).encode())
+
+            with patch('urllib.request.urlopen', side_effect=response):
+                app = AppTest.from_file(APP).run()
+                session = app.session_state['session_id']
+                for time in ('14:00', '15:00'):
+                    service.command({'session_id': session, 'command': {'action': 'create', 'department': 'Dahiliye', 'date': '2026-12-10', 'time': time}}, now)
+                app.run()
+                self.assertEqual(len(app.exception), 0)
+                yes = next(b for b in app.button if b.label == 'Evet, geleceğim')
+                yes.click().run()
+                self.assertEqual(len(app.exception), 0)
+                self.assertIn('Teyitli', app.dataframe[0].value['Durum'].tolist())
+                no = next(b for b in app.button if b.label == 'Hayır, iptal et')
+                no.click().run()
+                self.assertEqual(len(app.exception), 0)
+                self.assertEqual(len(app.dataframe[0].value), 1)
+                app.checkbox[0].check().run()
+                self.assertEqual(app.dataframe[0].value['Durum'].tolist(), ['Teyitli', 'İptal'])

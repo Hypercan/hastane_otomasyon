@@ -7,15 +7,14 @@
 - Eksik alanlar için soru sorma ve birden fazla kayıt varsa seçim isteme.
 - Geçersiz saat, geçmiş tarih, çakışma ve başka demo oturumuna müdahaleyi servis katmanında engelleme.
 - Kalıcı SQLite; aynı sayfa adresiyle demo kayıtlarına geri dönme.
+- 24 saat içinde kalan aktif randevular için ekran içi bildirim; Evet/Hayır düğmeleriyle teyit veya iptal.
 - Başlat/kapat dosyaları ve kısa canlı demo rehberi.
 
 Kullanıcının son isteğiyle ilk üç çekirdek görevin kapsamına gerçek AI ve CRUD eklendi. Önceki “tek mesajlı, yalnızca kurallı” sınır artık sadece anahtarsız eski mod için geçerlidir. Genel amaçlı hatasız Türkçe anlama garantisi verilmez; test edilen senaryolar raporda belirtilir.
 
 ## Arkadaşlara kalanlar
 
-1. Randevudan 24 saat önce hatırlatma simülasyonu.
-2. Hatırlatma bağlamında Evet/Hayır ile teyit durumu güncelleme.
-3. Diyalogların daha fazla örnek, alternatif ifade, hata kurtarma ve testle geliştirilmesi. Temel eksik alan soruları artık Gemini ile çalışır; aynı işi tekrar yazmak gerekmez.
+1. Diyalogların daha fazla örnek, alternatif ifade, hata kurtarma ve testle geliştirilmesi. Temel eksik alan soruları artık Gemini ile çalışır; aynı işi tekrar yazmak gerekmez.
 
 ## Diğer ekiplerle entegrasyon
 

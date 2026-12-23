@@ -4,8 +4,10 @@ import sqlite3
 import uuid
 from datetime import datetime
 from .parser import DEPARTMENTS, TZ, normalize
+from .reminders import pending_reminders, respond
 
-FIELDS = {'action', 'appointment_id', 'department', 'date', 'time', 'changes', 'include_cancelled'}
+FIELDS = {'action', 'appointment_id', 'department', 'date', 'time', 'changes', 'include_cancelled',
+          'include_reminders', 'reminder_id', 'accepted'}
 
 
 def canonical_department(value):
@@ -28,10 +30,12 @@ def execute(service, payload, now=None):
     if not isinstance(command, dict) or set(command) - FIELDS:
         raise ValueError('Geçersiz işlem alanları.')
     action = command.get('action')
-    if action not in ('create', 'list', 'update', 'cancel', 'delete'):
+    if action not in ('create', 'list', 'update', 'cancel', 'delete', 'respond_reminder'):
         raise ValueError('Desteklenmeyen işlem.')
     if 'include_cancelled' in command and not isinstance(command['include_cancelled'], bool):
         raise ValueError('include_cancelled doğru/yanlış olmalı.')
+    if 'include_reminders' in command and not isinstance(command['include_reminders'], bool):
+        raise ValueError('include_reminders doğru/yanlış olmalı.')
     changes = command.get('changes') or {}
     if not isinstance(changes, dict) or set(changes) - {'department', 'date', 'time'}:
         raise ValueError('Yalnızca bölüm, tarih ve saat değiştirilebilir.')
@@ -43,6 +47,9 @@ def execute(service, payload, now=None):
             return {'code': code, 'output': output, 'demo': True,
                     'appointment': service.public(row) if row is not None else None,
                     'appointments': [service.public(r) for r in rows] if rows is not None else None}
+
+        if action == 'respond_reminder':
+            return respond(db, session, command, now, reply)
 
         def valid_values(values):
             department = canonical_department(values.get('department'))
@@ -105,7 +112,10 @@ def execute(service, payload, now=None):
             conditions.append("status!='cancelled'")
         rows = db.execute('SELECT * FROM appointments WHERE ' + ' AND '.join(conditions) + ' ORDER BY starts_at,id', params).fetchall()
         if action == 'list':
-            return reply('listed', f'{len(rows)} demo randevu bulundu.', rows=rows)
+            result = reply('listed', f'{len(rows)} demo randevu bulundu.', rows=rows)
+            if command.get('include_reminders'):
+                result['reminders'] = pending_reminders(db, service, session, now)
+            return result
         if not rows:
             return reply('not_found', 'Bu demo oturumuna ait eşleşen randevu bulunamadı.')
         if len(rows) > 1:
@@ -134,8 +144,12 @@ def execute(service, payload, now=None):
         if error:
             return error
         try:
-            db.execute('UPDATE appointments SET department=?,starts_at=?,updated_at=? WHERE id=? AND session_id=?',
-                       (*validated, now.isoformat(), key, session))
+            changed = validated != (row['department'], row['starts_at'])
+            status = 'scheduled' if changed else row['status']
+            db.execute('UPDATE appointments SET department=?,starts_at=?,status=?,updated_at=? WHERE id=? AND session_id=?',
+                       (*validated, status, now.isoformat(), key, session))
+            if changed:
+                db.execute('DELETE FROM reminders WHERE appointment_id=?', (key,))
         except sqlite3.IntegrityError:
             return reply('slot_taken', 'Yeni bölüm/saat dolu; önceki randevunuz korundu.')
         updated = db.execute('SELECT * FROM appointments WHERE id=?', (key,)).fetchone()

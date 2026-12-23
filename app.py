@@ -5,11 +5,11 @@ import hmac
 import os
 import re
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 import streamlit as st
-from mhrs.parser import DEPARTMENTS
+from mhrs.parser import DEPARTMENTS, TZ
 
 
 def post_json(endpoint, payload, timeout=90, token=''):
@@ -78,7 +78,7 @@ with st.sidebar:
 for item in st.session_state.messages:
     with st.chat_message(item['role']):
         st.markdown(item['content'])
-message = st.chat_input('Örneğin: Randevularımı göster veya yarın Dahiliye için 14:00 ayır', max_chars=2000)
+message = st.chat_input('Örneğin: Yarın Dahiliye için saat 14:00 randevu oluştur', max_chars=2000)
 if message:
     st.session_state.messages.append({'role': 'user', 'content': message})
     with st.chat_message('user'):
@@ -95,22 +95,61 @@ if message:
     with st.chat_message('assistant'):
         st.markdown(answer)
 
-st.subheader('Randevu tablosu')
-include_cancelled = st.checkbox('İptal edilen kayıtları da göster')
-st.button('Tabloyu yenile')
-try:
-    query = post_json(os.getenv('MHRS_COMMAND_URL', 'http://localhost:8000/v1/commands'), {'session_id': record_owner, 'command': {'action': 'list', 'include_cancelled': True}}, timeout=5)
-    rows = query['appointments']
-    if not isinstance(rows, list):
-        raise ValueError('Tablo yanıtı geçersiz')
-    st.session_state.appointments = {r['id']: r for r in rows}
-    visible = [r for r in rows if include_cancelled or r['status'] != 'cancelled']
-    if visible:
-        labels = {'scheduled': 'Aktif', 'cancelled': 'İptal', 'confirmed': 'Teyitli'}
-        table = [{'Kayıt No': r['id'], 'Bölüm': r['department'], 'Tarih / Saat': datetime.fromisoformat(r['starts_at']).strftime('%d.%m.%Y %H:%M'), 'Durum': labels.get(r['status'], r['status'])} for r in visible]
-        st.dataframe(table, hide_index=True, width='stretch')
-    else:
-        st.info('Gösterilecek demo randevu yok.')
-except (URLError, TimeoutError, ValueError, KeyError, IndexError, TypeError, OSError):
-    st.warning('Tablo servisine ulaşılamadı. Son kayıtlar gösterilmiyor; bağlantı geri gelince Tabloyu yenile düğmesine basın.')
-st.caption('Tablo doğrudan veritabanından okunur. İptal aktif listeden kaldırır; tamamen silme kaydı veritabanından siler.')
+@st.fragment(run_every='30s')
+def appointment_panel():
+    endpoint = os.getenv('MHRS_COMMAND_URL', 'http://localhost:8000/v1/commands')
+    st.subheader('🔔 Randevu teyit mesajları')
+    st.caption('24 saat kala ekran içi bildirim simülasyonu · Türkiye saati · 30 saniyede bir kontrol')
+    feedback = st.session_state.pop('reminder_feedback', None)
+    if feedback:
+        show_feedback = st.success if feedback['code'] in ('confirmed', 'cancelled') else st.warning
+        show_feedback(feedback['output'])
+    try:
+        query = post_json(endpoint, {'session_id': record_owner, 'command': {
+            'action': 'list', 'include_cancelled': True, 'include_reminders': True}}, timeout=5)
+        rows = query['appointments']
+        if not isinstance(rows, list):
+            raise ValueError('Tablo yanıtı geçersiz')
+        st.session_state.appointments = {r['id']: r for r in rows}
+        reminders = query.get('reminders', [])
+        if not reminders:
+            st.info('Önümüzdeki 24 saat için bekleyen teyit mesajınız yok.')
+        seen = st.session_state.setdefault('seen_reminders', set())
+        today = datetime.now(TZ).date()
+        for reminder in reminders:
+            start = datetime.fromisoformat(reminder['starts_at']).astimezone(TZ)
+            day = 'Yarın' if start.date() == today + timedelta(days=1) else 'Bugün' if start.date() == today else start.strftime('%d.%m.%Y')
+            notice = f"{day} saat {start:%H:%M} için {reminder['department']} randevunuz var. Randevunuza gelecek misiniz?"
+            key = reminder['reminder_id']
+            if key not in seen:
+                st.toast(notice, icon='🔔')
+                seen.add(key)
+            with st.container(border=True):
+                st.warning(notice)
+                sent = datetime.fromisoformat(reminder['sent_at']).astimezone(TZ)
+                st.caption(f"{start:%d.%m.%Y %H:%M} · {reminder['id']} · Bildirim: {sent:%d.%m.%Y %H:%M}")
+                yes, no = st.columns(2)
+                accepted = yes.button('Evet, geleceğim', key=f'yes_{key}', type='primary', width='stretch')
+                declined = no.button('Hayır, iptal et', key=f'no_{key}', width='stretch')
+                if accepted or declined:
+                    result = post_json(endpoint, {'session_id': record_owner, 'command': {
+                        'action': 'respond_reminder', 'reminder_id': key, 'accepted': accepted}}, timeout=5)
+                    st.session_state['reminder_feedback'] = result
+                    st.rerun()
+
+        st.subheader('Randevu tablosu')
+        include_cancelled = st.checkbox('İptal edilen kayıtları da göster')
+        st.button('Tabloyu yenile')
+        visible = [r for r in rows if include_cancelled or r['status'] != 'cancelled']
+        if visible:
+            labels = {'scheduled': 'Aktif', 'cancelled': 'İptal', 'confirmed': 'Teyitli'}
+            table = [{'Kayıt No': r['id'], 'Bölüm': r['department'], 'Tarih / Saat': datetime.fromisoformat(r['starts_at']).astimezone(TZ).strftime('%d.%m.%Y %H:%M'), 'Durum': labels.get(r['status'], r['status'])} for r in visible]
+            st.dataframe(table, hide_index=True, width='stretch')
+        else:
+            st.info('Gösterilecek demo randevu yok.')
+    except (URLError, TimeoutError, ValueError, KeyError, IndexError, TypeError, OSError):
+        st.warning('Randevu servisine ulaşılamadı. Bir sonraki kontrolde tekrar denenecek.')
+    st.caption('Tablo doğrudan veritabanından okunur. İptal aktif listeden kaldırır; tamamen silme kaydı veritabanından siler.')
+
+
+appointment_panel()

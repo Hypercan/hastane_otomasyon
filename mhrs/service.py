@@ -27,12 +27,18 @@ class AppointmentService:
                 CREATE UNIQUE INDEX IF NOT EXISTS one_active_slot
                 ON appointments(department, starts_at) WHERE status != 'cancelled';
                 CREATE INDEX IF NOT EXISTS session_lookup ON appointments(session_id);
+                CREATE TABLE IF NOT EXISTS reminders (
+                    id TEXT PRIMARY KEY,
+                    appointment_id TEXT NOT NULL UNIQUE REFERENCES appointments(id) ON DELETE CASCADE,
+                    sent_at TEXT NOT NULL
+                );
             """)
 
     @contextmanager
     def connect(self):
         db = sqlite3.connect(self.db_path, timeout=10)
         db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys=ON")
         try:
             with db:
                 yield db
