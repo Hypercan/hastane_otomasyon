@@ -2,7 +2,7 @@
 
 1. **Baslat.command** dosyasına çift tıkla. Tarayıcıda http://localhost:8501 açılır. Mod **Gemini AI** olmalı.
 2. “Yarın Dahiliye için saat 14:00'e randevu oluştur.” yaz. Tabloda yeni satırı göster.
-3. Randevuya 24 saat veya daha az kaldıysa açılır bildirim ve **Randevu teyit mesajları** kartı görünür. **Evet, geleceğim** düğmesine bas. Tabloda durum **Teyitli** olur.
+3. Randevuya 24 saat veya daha az kaldıysa açılır bildirim ve sağdaki **Teyit mesajları** kartı görünür. **Evet, geleceğim** düğmesine bas. Tabloda durum **Teyitli** olur.
 4. “Randevularımı göster.” yaz. AI'ın aynı kaydı okuduğunu göster.
 5. “Dahiliye randevumun saatini 13:30 yap.” yaz. Satırın saati değişir, numarası aynı kalır. Yeni saat için tekrar teyit beklenir.
 6. Yeni teyit kartında **Hayır, iptal et** düğmesine bas. Aktif tablo boşalır. **İptal edilen kayıtları da göster** seçersen iptal satırı görünür.

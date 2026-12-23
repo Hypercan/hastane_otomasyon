@@ -101,6 +101,22 @@ class StreamlitTests(unittest.TestCase):
         self.assertEqual(len(app.exception), 0)
         self.assertIn('bağlantısı kurulamadı', app.chat_message[1].markdown[0].value)
 
+    def test_example_fills_chat_without_submitting_appointment(self):
+        calls = []
+
+        def response(request, **kwargs):
+            calls.append(request.full_url)
+            return io.BytesIO(b'{"appointments": []}')
+
+        with patch('urllib.request.urlopen', side_effect=response):
+            app = AppTest.from_file(APP).run()
+            example = next(b for b in app.button if b.label.startswith('Yarın Dahiliye'))
+            example.click().run()
+            self.assertEqual(len(app.exception), 0)
+            self.assertEqual(len(app.chat_message), 0)
+            self.assertTrue(all(url.endswith('/v1/commands') for url in calls))
+            self.assertEqual(app.chat_input[0].proto.value, example.label)
+
     def test_reminder_buttons_persist_actual_appointment_status(self):
         now = datetime(2026, 12, 9, 15, 0, tzinfo=TZ)
         with tempfile.TemporaryDirectory() as directory:

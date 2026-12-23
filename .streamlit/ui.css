@@ -1,0 +1,70 @@
+/* Keep the native Streamlit controls and adapt the dashboard to the viewport. */
+[data-testid="stMainBlockContainer"] {
+    max-width: 1600px;
+    padding-top: 2.1rem;
+    padding-bottom: 2rem;
+}
+
+[data-testid="stSidebar"] h2 {
+    font-size: 1.2rem;
+    letter-spacing: -0.02em;
+    color: #087C73;
+}
+
+[data-testid="stSidebar"] hr {
+    margin: 0.5rem 0;
+}
+
+.st-key-page_header h1 {
+    letter-spacing: -0.045em;
+    padding-bottom: 0;
+}
+
+.st-key-conversation_card,
+.st-key-reminders_card,
+.st-key-appointments_card {
+    background: #FFFFFF;
+    border-radius: 0.85rem;
+    box-shadow: 0 4px 18px rgba(29, 61, 74, 0.04);
+}
+
+.st-key-chat_history {
+    border-radius: 0.6rem;
+}
+
+.st-key-welcome {
+    padding: 1.5rem 0.75rem;
+}
+
+.st-key-welcome h3 {
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+}
+
+.st-key-welcome [data-testid="stButton"] button {
+    justify-content: flex-start;
+    text-align: left;
+    background: #F2FAF8;
+    border-color: #D5E9E6;
+}
+
+.st-key-welcome [data-testid="stButton"] button:hover {
+    background: #E4F4F0;
+    border-color: #087C73;
+}
+
+.st-key-summary [data-testid="stMetric"] {
+    background: #FFFFFF;
+    border-top: 3px solid #3DA69A;
+    box-shadow: 0 4px 18px rgba(29, 61, 74, 0.04);
+    min-height: 6rem;
+}
+
+@media (max-width: 720px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 2.5rem 1rem 1rem;
+    }
+    .st-key-welcome {
+        padding: 0.5rem;
+    }
+}

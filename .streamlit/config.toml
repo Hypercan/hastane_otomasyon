@@ -1,0 +1,56 @@
+[theme]
+base = "light"
+primaryColor = "#087C73"
+backgroundColor = "#F3F7F9"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#193243"
+borderColor = "#DCE5E9"
+dataframeHeaderBackgroundColor = "#EAF2F4"
+font = "sans-serif"
+baseRadius = "0.75rem"
+buttonRadius = "0.5rem"
+showWidgetBorder = true
+showSidebarBorder = true
+headingFontSizes = ["2rem", "1.5rem", "1.125rem", "1rem", "0.875rem", "0.875rem"]
+metricValueFontSize = "1.85rem"
+greenColor = "#087C73"
+greenBackgroundColor = "#DDF4EB"
+greenTextColor = "#146449"
+yellowBackgroundColor = "#FFF4D8"
+yellowTextColor = "#80530C"
+redBackgroundColor = "#FCE8E6"
+redTextColor = "#A12A24"
+grayBackgroundColor = "#E7EEF1"
+grayTextColor = "#425C6A"
+
+[theme.sidebar]
+backgroundColor = "#EAF2F4"
+secondaryBackgroundColor = "#FFFFFF"
+
+[theme.dark]
+# The hospital dashboard uses the same light palette for system dark mode.
+primaryColor = "#087C73"
+backgroundColor = "#F3F7F9"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#193243"
+borderColor = "#DCE5E9"
+dataframeHeaderBackgroundColor = "#EAF2F4"
+dataframeHeaderTextColor = "#193243"
+greenColor = "#087C73"
+greenBackgroundColor = "#DDF4EB"
+greenTextColor = "#146449"
+yellowBackgroundColor = "#FFF4D8"
+yellowTextColor = "#80530C"
+redBackgroundColor = "#FCE8E6"
+redTextColor = "#A12A24"
+grayBackgroundColor = "#E7EEF1"
+grayTextColor = "#425C6A"
+blueBackgroundColor = "#E5F0FC"
+blueTextColor = "#215C99"
+
+[theme.dark.sidebar]
+backgroundColor = "#EAF2F4"
+secondaryBackgroundColor = "#FFFFFF"
+
+[client]
+toolbarMode = "minimal"

@@ -7,7 +7,7 @@
 1. Tek bir internet bağlantısını açacağız.
 2. Ekip parolasını gireceğiz.
 3. Asistandan randevu oluşturmasını, göstermesini, güncellemesini, iptal etmesini veya silmesini isteyeceğiz.
-4. Herkes aynı tabloyu görecek. Başka birinin değişikliğini görmek için **Tabloyu yenile** düğmesine basacağız.
+4. Herkes aynı tabloyu görecek. Başka birinin değişikliğini görmek için **Yenile** düğmesine basacağız.
 5. Sunum bitince sekmeyi kapatacağız. Bulut sunucusu çalışmaya devam edecek; Mac'in ve Docker'ın açık olması gerekmeyecek.
 
 Sohbet geçmişleri tarayıcı oturumuna özeldir. Ortak olan randevu tablosudur. Aynı kaydı iki kişi değiştirirse son tamamlanan geçerli işlem uygulanır. Demo için sırayla işlem yapın.

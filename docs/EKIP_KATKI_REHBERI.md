@@ -21,7 +21,7 @@ Arkadaşının oluşturduğu randevu senin ekranına gelmez. Yazdığı özellik
 1. Herkes kendi GitHub hesabını kullansın. Fırat, depoda **Settings → Collaborators → Add people** ile arkadaşlarını davet etsin. Arkadaşları daveti kabul etsin. Hesap/parola paylaşmayın.
 2. Herkes [GitHub Desktop](https://desktop.github.com/) ve Docker Desktop kursun. GitHub Desktop, Git komutları yerine düğmelerle çalışmayı sağlar.
 3. GitHub Desktop'ta **File → Clone repository → URL** bölümüne depo adresini yazıp **Clone** seçin. Her gün ZIP indirip dosyaları üst üste kopyalamayın.
-4. [README'deki Windows/macOS/Linux kurulumunu](../README.md#1-bilgisayarı-hazırla) tamamlayın. Sonraki açılışlarda Mac'te `Baslat.command` kullanılabilir. Windows'ta PowerShell, Linux'ta Terminal kullanın; `.command` dosyası macOS içindir.
+4. [Windows/macOS/Linux kurulumunu](KURULUM.md#1-bilgisayarı-hazırla) tamamlayın. Sonraki açılışlarda Mac'te `Baslat.command` kullanılabilir. Windows'ta PowerShell, Linux'ta Terminal kullanın; `.command` dosyası macOS içindir.
 5. Gemini kullanacak kişi kendi anahtarını kendi n8n credential'ına eklesin. Başkasının credential kimliği kendi bilgisayarında çalışmaz. Anahtarsız geliştirme seçeneği aşağıda anlatılıyor.
 
 ## 2. Her yeni görevde arkadaşın ne yapacak?
@@ -58,7 +58,7 @@ docker compose -p mhrs-modul4 -f compose.yaml -f compose.n8n.yaml up -d --build 
 
 Tarayıcıyı yenileyin. Mac'te `Baslat.command` da yeniden kurar. Mevcut randevu volume'ü silinmez.
 
-Bu komut yeni üç servisli kurulum içindir. Önceki ayrı `n8n` konteynerini kullanıyorsanız README'deki eski kurulum komutunu veya Mac'te `Baslat.command` dosyasını kullanın.
+Bu komut yeni üç servisli kurulum içindir. Önceki ayrı `n8n` konteynerini kullanıyorsanız [kurulum rehberindeki eski kurulum komutunu](KURULUM.md#2-projeyi-başlat) veya Mac'te `Baslat.command` dosyasını kullanın.
 
 **GitHub'da Merge yapmak, bilgisayarlardaki uygulamaları otomatik güncellemez.** Herkes Pull ve yeniden kurma adımını yapmalıdır.
 
@@ -98,7 +98,7 @@ docker compose -p mhrs-modul4 -f compose.yaml -f compose.standalone.yaml up -d -
 
 Ekranda **Temel demo (anahtarsız)** seçilsin. Bu mod eski alma/iptal kurallarını kullanır; AI diyalog/CRUD doğrulaması sayılmaz. Veri katmanının tam CRUD testleri anahtarsız çalışır.
 
-Yeni üç servisli Gemini düzenine dönüş (eski ayrı `n8n` konteynerin varsa README'deki eski kurulum bölümünü kullan):
+Yeni üç servisli Gemini düzenine dönüş (eski ayrı `n8n` konteynerin varsa [kurulum rehberindeki eski kurulum bölümünü](KURULUM.md#2-projeyi-başlat) kullan):
 
 ```bash
 docker compose -p mhrs-modul4 -f compose.yaml -f compose.n8n.yaml up -d --build --wait

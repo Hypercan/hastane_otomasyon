@@ -1,6 +1,6 @@
 # Başlatma, Gemini anahtarı ve kapatma
 
-**Yeni Windows/macOS/Linux kurulumu için [README'deki güncel adımları](../README.md#1-bilgisayarı-hazırla) kullanın.** Yeni düzen üç servisi aynı Docker ağında başlatır. Aşağıdaki ayrı `n8n` konteyneri komutları önceki kurulum içindir; yeni düzenle karıştırmayın. Güncel `Baslat.command` ve `Kapat.command` her iki düzeni de destekler.
+**Yeni Windows/macOS/Linux kurulumu için [güncel kurulum adımlarını](KURULUM.md#1-bilgisayarı-hazırla) kullanın.** Yeni düzen üç servisi aynı Docker ağında başlatır. Aşağıdaki ayrı `n8n` konteyneri komutları önceki kurulum içindir; yeni düzenle karıştırmayın. Güncel `Baslat.command` ve `Kapat.command` her iki düzeni de destekler.
 
 ## Bu bilgisayarda her kullanım
 
